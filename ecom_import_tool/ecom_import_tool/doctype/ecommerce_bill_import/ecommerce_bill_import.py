@@ -1422,7 +1422,7 @@ class EcommerceBillImport(Document):
 			col_name = re.sub(r"[^a-z0-9]+", "_", col_name).strip("_")
 			return col_name
 
-		ext = os.path.splitext(filename)[1].lower()
+		ext = os.path.splitext(file_path)[1].lower()
 		if ext == ".csv":
 			# Read CSV as strings (prevents scientific notation / precision loss)
 			try:
