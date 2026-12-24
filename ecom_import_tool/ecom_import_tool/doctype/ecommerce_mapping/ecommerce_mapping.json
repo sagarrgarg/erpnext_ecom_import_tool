@@ -21,6 +21,7 @@
   "warehouse_tab",
   "default_company_warehouse",
   "default_company_location",
+  "default_company_cost_center",
   "column_break_ybgs",
   "default_company_address",
   "section_break_oiko",
@@ -119,6 +120,14 @@
    "options": "Location"
   },
   {
+   "depends_on": "eval:frappe.boot.bns_branch_mode=='Cost Center'",
+   "description": "Branch used with the default warehouse (Cost Center branch mode). Blank: the warehouse's branch.",
+   "fieldname": "default_company_cost_center",
+   "fieldtype": "Link",
+   "label": "Default Company Cost Center",
+   "options": "Cost Center"
+  },
+  {
    "fieldname": "default_company_address",
    "fieldtype": "Link",
    "label": "Default Company Address",
@@ -157,7 +166,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-01-18 04:22:44.857086",
+ "modified": "2026-12-24 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Ecom Import Tool",
  "name": "Ecommerce Mapping",

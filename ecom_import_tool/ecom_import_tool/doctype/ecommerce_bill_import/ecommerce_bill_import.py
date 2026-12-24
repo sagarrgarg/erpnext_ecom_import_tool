@@ -25,6 +25,7 @@ from ecom_import_tool.ecom_import_tool.utils.amazon_si import (
 	_amazon_append_si_line,
 	_amazon_save_and_submit,
 )
+from ecom_import_tool.ecom_import_tool.utils.branch import copy_branch, set_location
 from ecom_import_tool.ecom_import_tool.utils import stock_guard
 from ecom_import_tool.ecom_import_tool.utils.stock_guard import stamp_posting, submit_checked
 from ecom_import_tool.ecom_import_tool.doctype.india_ecommerce_reco_settings.india_ecommerce_reco_settings import (
@@ -1953,7 +1954,7 @@ class EcommerceBillImport(Document):
 										raise Exception(f"Warehouse Mapping not found for Warehouse Id: {warehouse_id}")
 
 								if location:
-									si.location = location
+									set_location(si, location, amazon, warehouse)
 								if warehouse:
 									si.set_warehouse = warehouse
 
@@ -2150,7 +2151,7 @@ class EcommerceBillImport(Document):
 											si_return.place_of_supply=state_code_dict.get(normalize_state_key(state))
 
 									if not si_return.location:
-										si_return.location = location
+										set_location(si_return, location, amazon, warehouse)
 									if not si_return.set_warehouse:
 										si_return.set_warehouse = warehouse
 
@@ -2481,7 +2482,7 @@ class EcommerceBillImport(Document):
 									raise Exception(f"Warehouse Mapping not found for Warehouse Id: {warehouse_id}")
 
 							if not si.location:
-								si.location = location
+								set_location(si, location, amazon, warehouse)
 							if not si.set_warehouse:
 								si.set_warehouse = warehouse
 							si.company_address = com_address
@@ -2685,7 +2686,7 @@ class EcommerceBillImport(Document):
 										raise Exception(f"Warehouse Mapping not found for Warehouse Id: {warehouse_id}")
 
 								if not si_return.location:
-									si_return.location = location
+									set_location(si_return, location, amazon, warehouse)
 								if not si_return.set_warehouse:
 									si_return.set_warehouse = warehouse
 								si_return.company_address = com_address
@@ -3102,7 +3103,7 @@ class EcommerceBillImport(Document):
 							wh.erp_address, customer_address,
 						)
 
-						doc.location = wh.location
+						set_location(doc, wh.location, ecommerce_mapping, wh.erp_warehouse)
 						doc.company_address = wh.erp_address
 						doc.dispatch_address_name = wh.erp_address
 						doc.customer_address = customer_address
@@ -3240,7 +3241,7 @@ class EcommerceBillImport(Document):
 							wh_from.erp_address, dest_address,
 						)
 
-						pi_doc.location = dest_location
+						set_location(pi_doc, dest_location, ecommerce_mapping, dest_warehouse)
 						pi_doc.billing_address = dest_address
 						pi_doc.shipping_address = dest_address
 						# Supplier address = the sending FC (ship_from). Otherwise
@@ -3581,7 +3582,7 @@ class EcommerceBillImport(Document):
 				if not si.dispatch_address_name:
 					si.dispatch_address_name = dispatch_address
 				if not si.location:
-					si.location = location
+					set_location(si, location, flipkart, warehouse)
 
 				# Place of supply uses Flipkart-specific resolver (handles anonymized buyer state).
 				if not si.place_of_supply:
@@ -3642,7 +3643,7 @@ class EcommerceBillImport(Document):
 						if not si.dispatch_address_name:
 							si.dispatch_address_name = dispatch_address
 						if not si.location:
-							si.location = location
+							set_location(si, location, flipkart, warehouse)
 						if not si.ecommerce_gstin:
 							si.ecommerce_gstin = row_ecommerce_gstin
 						elif si.ecommerce_gstin != row_ecommerce_gstin:
@@ -3863,7 +3864,7 @@ class EcommerceBillImport(Document):
 				if not si.dispatch_address_name:
 					si.dispatch_address_name = dispatch_address
 				if not si.location:
-					si.location = location
+					set_location(si, location, flipkart, warehouse)
 
 				# Place of supply uses Flipkart-specific resolver (handles anonymized buyer state).
 				if not si.place_of_supply:
@@ -3923,7 +3924,7 @@ class EcommerceBillImport(Document):
 						if not si.dispatch_address_name:
 							si.dispatch_address_name = dispatch_address
 						if not si.location:
-							si.location = location
+							set_location(si, location, flipkart, warehouse)
 						if not si.ecommerce_gstin:
 							si.ecommerce_gstin = row_ecommerce_gstin
 						elif si.ecommerce_gstin != row_ecommerce_gstin:
@@ -4406,7 +4407,7 @@ class EcommerceBillImport(Document):
 				)
 
 				# CRED-specific header mutations not covered by the helper.
-				si.location = location
+				set_location(si, location, cred_mapping, warehouse)
 				si.set_warehouse = warehouse
 				si.company_address = company_address
 				si.place_of_supply = place_of_supply
@@ -4621,7 +4622,7 @@ class EcommerceBillImport(Document):
 					update_stock=1,
 					draft_doc=None,
 				)
-				cn.location = location
+				copy_branch(cn, parent_si)
 				cn.set_warehouse = cred_mapping.default_company_warehouse
 				cn.company_address = company_address
 				cn.place_of_supply = place_of_supply
@@ -4867,7 +4868,7 @@ class EcommerceBillImport(Document):
 					if not frappe.db.exists("Sales Invoice", first.buyer_invoice_id):
 						si._ecom_name = first.buyer_invoice_id
 					si.ecommerce_gstin = ecommerce_gstin or ""
-					si.location = location
+					set_location(si, location, jiomart, warehouse)
 
 				existing_item_ids = {
 					d.get("custom_ecom_item_id")
@@ -4908,7 +4909,7 @@ class EcommerceBillImport(Document):
 						if not si.company_address:
 							si.company_address = company_address
 						if not si.location:
-							si.location = location
+							set_location(si, location, jiomart, warehouse)
 						# Optional for JioMart:
 						# - if we can resolve a single GSTIN, set it
 						# - if rows disagree, clear it and proceed (don't block submission)
@@ -5085,7 +5086,7 @@ class EcommerceBillImport(Document):
 					si.update_stock = 1
 					si.company_address = company_address
 					si.ecommerce_gstin = ecommerce_gstin or ""
-					si.location = location
+					set_location(si, location, jiomart, warehouse)
 					si.is_return = 1
 					if not frappe.db.exists("Sales Invoice", first.buyer_invoice_id):
 						si._ecom_name = first.buyer_invoice_id
@@ -5133,7 +5134,7 @@ class EcommerceBillImport(Document):
 						if not si.company_address:
 							si.company_address = company_address
 						if not si.location:
-							si.location = location
+							set_location(si, location, jiomart, warehouse)
 						if row_ecommerce_gstin:
 							if not si.ecommerce_gstin:
 								si.ecommerce_gstin = row_ecommerce_gstin
